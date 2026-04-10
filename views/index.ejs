@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Crypto Price Checker</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    /* keep small critical styles inline for quick load */
+    .quick-note { font-size: 0.9rem; color: #555; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Crypto Price Checker</h1>
+
+    <p class="quick-note">Enter a trading pair like <strong>BTC-USD</strong> and click <em>Check Price</em>.</p>
+
+    <form action="/get-price" method="POST" class="form">
+      <input type="text" name="symbol" placeholder="e.g. BTC-USD" value="<%= symbol || '' %>" required />
+
+      <select id="symbol_select" onchange="onSelectChange()">
+        <option value="">Quick select</option>
+        <option value="BTC-USD">BTC-USD</option>
+        <option value="ETH-USD">ETH-USD</option>
+        <option value="DOGE-USD">DOGE-USD</option>
+      </select>
+
+      <button type="submit">Check Price</button>
+    </form>
+
+    <% if (error) { %>
+      <p class="error"><%= error %></p>
+    <% } %>
+
+    <% if (data) { %>
+      <div class="results">
+        <h2>Results</h2>
+        <p><strong>Symbol:</strong> <%= data.symbol %></p>
+        <p><strong>Last Trade Price:</strong> <%= (typeof data.last_trade_price !== 'undefined') ? data.last_trade_price : (data.price || 'N/A') %></p>
+        <p><strong>24h Volume:</strong> <%= data.volume_24h || 'N/A' %></p>
+        <p><strong>24h Low:</strong> <%= data.price_24h_low || 'N/A' %></p>
+        <p><strong>24h High:</strong> <%= data.price_24h_high || 'N/A' %></p>
+        <p><strong>24h Change:</strong>
+          <% if (typeof data.open_24h !== 'undefined' && typeof data.last_trade_price !== 'undefined') { %>
+            <%= ((Number(data.last_trade_price) - Number(data.open_24h)) / Number(data.open_24h) * 100).toFixed(2) %>%
+          <% } else { %>
+            N/A
+          <% } %>
+        </p>
+      </div>
+    <% } %>
+  </div>
+
+  <script>
+    function onSelectChange() {
+      var s = document.getElementById('symbol_select').value;
+      if (s) document.querySelector('input[name="symbol"]').value = s;
+    }
+  </script>
+</body>
+</html>
